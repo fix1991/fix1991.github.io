@@ -33,6 +33,88 @@
             z-index: 1;
         }
         
+        /* 银色满月样式 */
+        .moon {
+            position: fixed;
+            top: 60px;
+            right: 30px;
+            z-index: 5;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f0f0f0 0%, #c0c0c0 50%, #a0a0a0 100%);
+            box-shadow: 
+                0 0 30px rgba(240, 240, 240, 0.8),
+                0 0 60px rgba(192, 192, 192, 0.5),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.8),
+                inset -5px -5px 15px rgba(0, 0, 0, 0.3);
+            animation: moon-glow 4s ease-in-out infinite;
+            transition: all 0.5s ease;
+        }
+        
+        /* 月球纹理 */
+        .moon::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background-color: rgba(160, 160, 160, 0.6);
+            box-shadow: 
+                25px 10px 0 0 rgba(140, 140, 140, 0.5),
+                10px 30px 0 0 rgba(150, 150, 150, 0.4),
+                35px 25px 0 0 rgba(130, 130, 130, 0.6);
+        }
+        
+        @keyframes moon-glow {
+            0%, 100% {
+                box-shadow: 
+                    0 0 30px rgba(240, 240, 240, 0.8),
+                    0 0 60px rgba(192, 192, 192, 0.5),
+                    inset 5px 5px 15px rgba(255, 255, 255, 0.8),
+                    inset -5px -5px 15px rgba(0, 0, 0, 0.3);
+            }
+            50% {
+                box-shadow: 
+                    0 0 40px rgba(240, 240, 240, 0.9),
+                    0 0 80px rgba(192, 192, 192, 0.6),
+                    inset 5px 5px 15px rgba(255, 255, 255, 0.9),
+                    inset -5px -5px 15px rgba(0, 0, 0, 0.4);
+            }
+        }
+        
+        .moon:hover {
+            transform: scale(1.05);
+        }
+        
+        /* 月光效果 */
+        .moonlight {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(240, 240, 240, 0.1) 0%, transparent 70%);
+            filter: blur(10px);
+            z-index: 2;
+            pointer-events: none;
+            animation: moonlight-pulse 6s ease-in-out infinite;
+        }
+        
+        @keyframes moonlight-pulse {
+            0%, 100% {
+                opacity: 0.3;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 0.5;
+                transform: scale(1.1);
+            }
+        }
+        
         /* 爱心样式 */
         .heart-container {
             position: fixed;
@@ -132,7 +214,7 @@
             font-size: 1.2rem;
             padding: 10px;
             /* background: rgba(0, 0, 0, 0.5); */
-            backdrop-filter: blur(5px);
+            /* backdrop-filter: blur(5px); */
         }
         
         .countdown-numbers {
@@ -144,6 +226,29 @@
         
         /* 响应式调整 */
         @media (max-width: 768px) {
+            .moon {
+                width: 50px;
+                height: 50px;
+                top: 60px;
+                right: 30px;
+            }
+            
+            .moon::before {
+                top: 8px;
+                left: 12px;
+                width: 12px;
+                height: 12px;
+                box-shadow: 
+                    20px 8px 0 0 rgba(140, 140, 140, 0.5),
+                    8px 24px 0 0 rgba(150, 150, 150, 0.4),
+                    28px 20px 0 0 rgba(130, 130, 130, 0.6);
+            }
+            
+            .moonlight {
+                width: 150px;
+                height: 150px;
+            }
+            
             .heart {
                 width: 55px;
                 height: 55px;
@@ -193,21 +298,35 @@
             .countdown {
                 top: 5px;
             }
+            
+            .moon {
+                width: 45px;
+                height: 45px;
+                top: 10px;
+                right: 10px;
+            }
         }
     </style>
 </head>
 <body>
     <canvas id="canvas"></canvas>
     
+    <!-- 银色满月 -->
+    <div class="moon" id="moon"></div>
+    <div class="moonlight"></div>
+    
+    <!-- 倒计时 -->
     <div class="countdown">
         <div>新年倒计时</div>
         <div class="countdown-numbers" id="countdown">00:00:00</div>
     </div>
     
+    <!-- 爱心 -->
     <div class="heart-container">
         <div class="heart" id="heartBtn"></div>
     </div>
     
+    <!-- 祝福语 -->
     <div class="blessing" id="blessingText"></div>
     
     <script>
@@ -217,6 +336,7 @@
         const countdownElement = document.getElementById('countdown');
         const heartBtn = document.getElementById('heartBtn');
         const blessingText = document.getElementById('blessingText');
+        const moon = document.getElementById('moon');
         
         // 设置Canvas尺寸为窗口大小
         function resizeCanvas() {
@@ -230,11 +350,12 @@
         
         // 祝福语数组
         const blessings = [
-            "亲爱的杨冬月",
+            "杨冬月",
             "2026新年快乐",
             "以后的每一天",
-            "你都有我相伴",
-            "爱你永远"
+            "你都要快乐",
+            "因为",
+            "我爱你"
         ];
         let currentBlessingIndex = 0;
         
@@ -257,6 +378,63 @@
             '#ff5e5e', '#ffd700', '#5eff5e', '#5e5eff', 
             '#ff5eff', '#5effff', '#ffa500', '#ff1493', '#ff4081'
         ];
+        
+        // 月亮点击事件
+        moon.addEventListener('click', () => {
+            // 创建特殊的月亮烟花
+            createMoonFireworks();
+            
+            // 月亮点击反馈
+            moon.style.transform = 'scale(1.2)';
+            moon.style.boxShadow = '0 0 60px rgba(240, 240, 240, 0.9), 0 0 100px rgba(192, 192, 192, 0.7)';
+            
+            setTimeout(() => {
+                moon.style.transform = '';
+                moon.style.boxShadow = '';
+            }, 300);
+        });
+        
+        // 创建月亮烟花
+        function createMoonFireworks() {
+            const moonX = window.innerWidth - 50;
+            const moonY = 50;
+            
+            // 创建银色系烟花
+            const silverColors = ['#f0f0f0', '#c0c0c0', '#a0a0a0', '#d0d0d0', '#e0e0e0'];
+            
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    const startX = Math.random() * canvas.width;
+                    const startY = canvas.height;
+                    
+                    // 创建银色烟花
+                    const firework = new Firework(startX, startY, moonX, moonY);
+                    firework.color = silverColors[Math.floor(Math.random() * silverColors.length)];
+                    firework.isSpecial = true;
+                    fireworks.push(firework);
+                }, i * 200);
+            }
+            
+            // 创建月光粒子效果
+            createMoonlightParticles(moonX, moonY);
+        }
+        
+        // 创建月光粒子
+        function createMoonlightParticles(x, y) {
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const particle = new Particle(x, y, '#f0f0f0');
+                    particle.velocity = {
+                        x: (Math.random() - 0.5) * 4,
+                        y: (Math.random() - 0.5) * 4
+                    };
+                    particle.size = Math.random() * 2 + 1;
+                    particle.gravity = 0.01;
+                    particle.decay = 0.01;
+                    particles.push(particle);
+                }, i * 30);
+            }
+        }
         
         // 粒子类
         class Particle {
